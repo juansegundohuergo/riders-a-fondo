@@ -1,22 +1,12 @@
 <!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prueba de red</title><pre id="o">probando
 </pre><script src="config.js"></script><script src="lib/bd.js"></script><script type="module">
 import { Mesa } from './js/red.js';
-const o=document.getElementById('o'),di=(...a)=>o.textContent+=a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n',ms=t=>new Promise(r=>setTimeout(r,t)),lim=(p,t=9000)=>Promise.race([p,new Promise((s,n)=>setTimeout(()=>n(new Error('sin respuesta')),t))]);
-const paso=async(n,f)=>{const t=performance.now();try{const r=await lim(f());di('BIEN',n,Math.round(performance.now()-t)+'ms',r===undefined?'':r)}catch(e){di('MAL',n,String(e.message||e).slice(0,160))}};
-const c='K'+(1000+Math.random()*9000|0),b='salas/'+c,A='pruebaA',B='pruebaB';let bd;
-await paso('conectar',async()=>{bd=BD.conectar(FIREBASE)});
-await paso('crear sala '+c,()=>bd.pone(b,{meta:{k:'kart',modo:'copa',nivel:'picante',pista:'palermo',compu:1,t:Math.round(bd.hora())}}));
-await paso('leer sala',()=>bd.una(b+'/meta'));
-await paso('entrar A',()=>bd.presencia(b+'/gente/'+A,{p:'juanse',t:Math.round(bd.hora())}));
-await paso('entrar B',()=>bd.presencia(b+'/gente/'+B,{p:'agus',t:Math.round(bd.hora())+1}));
-await paso('ver gente',()=>new Promise(r=>{const f=bd.ver(b+'/gente',v=>{if(v&&v[A]&&v[B]){setTimeout(()=>f(),0);r(Object.keys(v).length)}})}));
-await paso('cambiar corredor',async()=>bd.presente(b+'/gente/'+B,{p:'nacho'}));
-await paso('cambiar opciones',async()=>bd.junta(b+'/meta',{nivel:'fondo'}));
-await paso('copa',()=>bd.pone(b+'/copa',{i:0}));
-for(const p2p of [1,0]){const pid='m'+Date.now().toString(36);window.SIN_P2P=p2p?0:1;await paso('largar',()=>bd.pone(b+'/partida',{id:pid,h:A,pista:'palermo',nivel:'picante',semilla:5,jug:[{u:'b-mateo',id:'mateo',bot:1},{u:A,id:'juanse'},{u:B,id:'nacho'}],copa:1,viva:true,t:Math.round(bd.hora())}));
- const R={a:0,b:0,sa:0,sb:0},m1=new Mesa({bd,base:b,pid,yo:A,h:A,al:(u,m)=>{if(m.l)R.sa++;if(m.f)R.a++}}),m2=new Mesa({bd,base:b,pid,yo:B,h:A,al:(u,m)=>{if(m.g!==undefined)R.sb++;if(m.f)R.b++}});m1.enlace(B);m2.seguro(A,{l:1});m1.seguro(B,{g:0});const iv=setInterval(()=>{m1.rapido(()=>({t:1,f:[[1,2,3]]}));m2.rapido(()=>({f:[[2,2,3]]}))},50);await ms(9000);clearInterval(iv);
- di(R.a&&R.b&&R.sa&&R.sb?'BIEN':'MAL',p2p?'conexion directa':'por la base',R,'via',m1.enlace(B).via,m2.enlace(A).via,'demora',m1.ms()+'ms');m1.cierra();m2.cierra();await ms(3000)}
-await paso('salir',async()=>{await bd.ausente(b+'/gente/'+A);await bd.ausente(b+'/gente/'+B)});
-await paso('borrar sala',()=>bd.saca(b));
-await paso('quedo vacia',async()=>String(await bd.una(b+'/meta')));di('FIN');
+const o=document.getElementById('o'),di=(...a)=>o.textContent+=a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n',ms=t=>new Promise(r=>setTimeout(r,t));
+const rol=location.search.slice(1),c='K1234',b='salas/'+c,A='pruebaA',B='pruebaB',yo=rol==='a'?A:B,bd=BD.conectar(FIREBASE),pid='mprueba';
+if(rol==='a')await bd.pone(b,{meta:{k:'kart',modo:'copa',nivel:'picante',pista:'palermo',compu:1,t:Math.round(bd.hora())}});
+di(rol,'meta',await bd.una(b+'/meta'));await bd.presencia(b+'/gente/'+yo,{p:rol==='a'?'juanse':'agus',t:Math.round(bd.hora())});let gente=0;bd.ver(b+'/gente',v=>{gente=Object.keys(v||{}).length});
+let seg=0,rap=0,ult=0;const m=new Mesa({bd,base:b,pid,yo,h:A,al:(u,x)=>{if(x.l||x.g!==undefined)seg++;if(x.f){rap++;ult=x.f[0][1]}}});m.enlace(rol==='a'?B:A);let n=0;
+if(rol==='b')m.seguro(A,{l:1});setInterval(()=>{n++;if(rol==='a'&&n===5)m.seguro(B,{g:0});m.rapido(()=>({t:1,f:[[1,n]]}));o.dataset.x=1;document.title='s'+seg+' r'+rap;o.lastChild.textContent='';},60);
+const e=document.createElement('pre');document.body.append(e);setInterval(()=>{const q=[...m.enl.values()][0];e.textContent=`rol ${rol} gente ${gente} seguros ${seg} rapidos ${rap} ultimo ${ult} via ${q.via} demora ${m.ms()}`},500);
+window.addEventListener('keydown',async k=>{if(k.key==='x'){m.cierra();await ms(200);await bd.saca(b);di('borrada',String(await bd.una(b+'/meta')))}});
 </script>
