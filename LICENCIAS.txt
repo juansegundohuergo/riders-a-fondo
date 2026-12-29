@@ -1,0 +1,5 @@
+Este juego usa:
+- three.js, licencia MIT, Copyright 2010-2026 three.js authors (https://github.com/mrdoob/three.js)
+- Firebase JavaScript SDK, licencia Apache 2.0, Copyright Google LLC (https://github.com/firebase/firebase-js-sdk)
+- Tipografias Lilita One y Barlow Condensed, SIL Open Font License 1.1 (https://openfontlicense.org)
+Musica: "Arcade All-Stars", de Juanse.
