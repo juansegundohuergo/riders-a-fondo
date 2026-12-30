@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Riders: A fondo</title>
+<title>Riders Kart</title>
 <meta name="description" content="Karts en 3D entre amigos. Copa, contrarreloj y online por link.">
-<meta property="og:type" content="website"><meta property="og:title" content="Riders: A fondo"><meta property="og:description" content="Karts en 3D entre amigos. Copa, contrarreloj y online por link."><meta property="og:url" content="https://juansegundohuergo.github.io/riders-a-fondo/"><meta property="og:image" content="https://juansegundohuergo.github.io/riders-a-fondo/portada.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="Riders Kart"><meta property="og:description" content="Karts en 3D entre amigos. Copa, contrarreloj y online por link."><meta property="og:url" content="https://juansegundohuergo.github.io/riders-a-fondo/"><meta property="og:image" content="https://juansegundohuergo.github.io/riders-a-fondo/portada-riders-kart.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#17132a">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,7 +50,7 @@ input[type=text]{width:100%;min-height:66px;background:var(--pap);color:var(--in
 input[type=range]{width:100%;height:44px;accent-color:var(--ama)}
 .cod{display:flex;align-items:center;gap:14px}.cod b{font:400 50px/1 "Lilita One";letter-spacing:.04em;color:var(--ama);flex:1}
 .ob{display:grid;grid-template-columns:44px 1fr;gap:6px 12px;align-items:center;font-size:18px;line-height:1.15}.ob img{width:44px;height:44px}.ob b{font-weight:800;color:var(--ama)}
-#titulo{justify-content:flex-end;align-items:center;cursor:pointer}#logo{max-width:min(760px,86vw)!important;margin-top:0;filter:drop-shadow(0 8px 0 rgba(23,19,42,.35))}#toca{font:400 30px/1 "Lilita One";text-align:center;animation:la 1.1s steps(2,jump-none) infinite}@keyframes la{50%{opacity:.25}}
+@media(orientation:portrait){#titulo>.x:first-child{flex:.22 1 0!important}}#titulo{justify-content:flex-end;align-items:center;cursor:pointer}#logo{max-width:min(760px,86vw)!important;margin-top:0;filter:drop-shadow(0 8px 0 rgba(23,19,42,.35))}#toca{font:400 30px/1 "Lilita One";text-align:center;animation:la 1.1s steps(2,jump-none) infinite}@keyframes la{50%{opacity:.25}}
 #titulo .x{flex:1 1 30%!important}
 @media (orientation:portrait){#caja{left:41%!important}#cant{left:calc(41% + 24px)!important}#der{top:calc(12px + var(--st))}#vue{font-size:24px!important}}
 #sya{position:sticky;bottom:0}
@@ -93,8 +93,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ama)}
 <div id="mandos" hidden><div id="palo"><div id="bola"></div></div><div class="bt" id="bD">Derrape</div><div class="bt" id="bO"><img id="bimg" alt="" hidden><span id="btx">Objeto</span></div><div class="bt" id="bF">Freno</div></div>
 <button id="pau" hidden aria-label="Pausa"><i></i></button>
 
-<section class="p" id="titulo" hidden><div class="x"></div><canvas id="logo" width="1200" height="640" aria-label="Riders: A fondo"></canvas><div class="x"></div><div id="toca">Tocá para arrancar</div></section>
-<section class="p ab" id="menu" hidden><div id="lgm"><canvas id="logo2" width="1200" height="640" style="width:100%"></canvas></div><div class="x"></div>
+<section class="p" id="titulo" hidden><div class="x"></div><canvas id="logo" width="1200" height="721" aria-label="Riders Kart"></canvas><div class="x"></div><div id="toca">Tocá para arrancar</div></section>
+<section class="p ab" id="menu" hidden><div id="lgm"><canvas id="logo2" width="1200" height="721" style="width:100%"></canvas></div><div class="x"></div>
  <button class="b a" id="mcopa">Copa Brasil 2027</button><div class="dos"><button class="b n" id="msuel">Carrera suelta</button><button class="b" id="mcont">Contrarreloj</button></div><button class="b c" id="monl">Jugar online</button><div class="dos"><button class="b" id="mayu">Cómo se juega</button><button class="b" id="maju">Ajustes</button></div></section>
 <section class="p ab" id="corr" hidden><div class="cab"><h2>¿Quién corre?</h2><button class="vo" data-v="menu">Volver</button></div><div class="x"></div><h3 id="cnom" style="font-size:34px;color:var(--pap)"></h3><div class="st" id="cst"></div><div class="gr" id="cgr"></div><button class="b a" id="cok">Listo</button></section>
 <section class="p ab" id="pist" hidden><div class="cab"><h2 id="ptit">Pista</h2><button class="vo" data-v="corr">Volver</button></div><div class="x"></div><div class="pis" id="plis"></div><p class="sm cen" id="ptxt" style="margin:0"></p><div class="seg" id="pniv"><button data-n="tranqui">Tranqui</button><button data-n="picante">Picante</button><button data-n="fondo">A fondo</button></div><button class="b a" id="pok">Largar</button></section>

@@ -2,6 +2,7 @@
    Adelante es +z, la derecha del piloto es -x. */
 import * as T from '../lib/three.js';
 import { Masa, lienzo } from './masa.js';
+import { MODELOS, creaModelo } from './modelo.js';
 const TAU = Math.PI * 2;
 const PIEL = { agus: '#e3a57e', nacho: '#dfa078', benja: '#dd9a6e', alfre: '#efb487', mateo: '#e2a47c', juanse: '#d99c72' };
 const PELO = { agus: '#5b3622', nacho: '#17130f', benja: '#46291a', alfre: '#9c6a3a', mateo: '#4a2c1a', juanse: '#43281a' };
@@ -123,6 +124,7 @@ function piezas(id) {
 }
 const gCab = new T.SphereGeometry(RC, 24, 18);
 export function creaKart(id) {
+  if (MODELOS[id]) return creaModelo(id);
   const P = piezas(id), g = new T.Group(), cuerpo = new T.Group(), pil = new T.Group(), cab = new T.Group(), mk = (q, m = sprSolido) => new T.Mesh(q, m); g.add(cuerpo); { const q = mk(P.k); q.scale.set(.9, .96, .95); q.position.y = -.03; cuerpo.add(q); }
   pil.position.set(0, .4, -.24); pil.scale.setScalar(1.07); pil.rotation.x = -.1; pil.add(mk(P.cu)); const hy = id === 'huanaco' ? 1.2 : id === 'tornillo' ? .96 : 1.1; cab.position.set(0, hy, id === 'huanaco' ? .16 : .03); cab.scale.set(.72, .8, .76); if (id === 'tornillo') cab.scale.setScalar(.86); if (id === 'huanaco') cab.scale.setScalar(.92); cab.add(mk(P.ca)); if (P.tex) { const f = mk(gCab, P.tex); f.scale.set(.96, 1, .98); cab.add(f); } pil.add(cab);
   const bi = mk(P.bi), bd = mk(P.bd); bi.position.set(HOM[0], HOM[1], HOM[2]); bd.position.set(-HOM[0], HOM[1], HOM[2]); pil.add(bi, bd); cuerpo.add(pil); const vol = mk(P.vo); vol.position.set(0, .92, .35); vol.rotation.set(-.62, 0, 0); cuerpo.add(vol);
@@ -137,9 +139,9 @@ export function mueveKart(K, dt, o) {
   const s = 1 - Math.exp(-dt * 14); K.st += ((o.st || 0) - K.st) * s; const v = o.v || 0, t = o.t || 0, f = Math.min(1, Math.abs(v) / 28);
   for (const r of K.ru) { r.w.rotation.x += v * dt / r.r; if (r.del) r.p.rotation.y = -K.st * .5 * (o.derr ? -.4 : 1); } K.vol.rotation.z = K.st * 1.1; K.vol.rotation.order = 'XYZ';
   for (let q = Math.min(dt, .1); q > 0; q -= .008) { const h = Math.min(q, .008); K.sv += (-(K.sus - (o.sus || 0)) * 260 - K.sv * 15) * h; K.sus += K.sv * h; } K.sus = Math.max(-1.2, Math.min(1.2, K.sus)); const vib = Math.sin(t * 47 + K.g.id) * .012 * (.35 + f); K.cuerpo.position.y = K.sus * .1 + vib; K.cuerpo.rotation.z = K.st * .06 * f; K.cuerpo.rotation.x = -K.sus * .05 + (o.acel || 0) * -.03;
-  K.pil.rotation.z = -K.st * .2 * (.3 + f); K.pil.rotation.x = -.1 + (o.acel || 0) * -.05; K.cab.rotation.y = -K.st * .42 + (o.mira || 0); K.cab.rotation.z = -K.st * .1; K.cab.position.y = K.cab0 + Math.sin(t * 23 + K.g.id) * .012 * f - K.sus * .04;
-  K.saluda = Math.max(0, K.saluda - dt); const q = K.saluda > 0 ? Math.min(1, (K.dur - K.saluda) * 9, K.saluda * 7) : 0; const e = o.festeja ? .8 + Math.sin(t * 9) * .2 : q; const alza = (b, s, u) => { b.quaternion.identity().slerp(s < 0 ? QD : QI, u); b.rotateX(K.st * .22 * -s * (1 - u)); b.scale.setScalar(1 + u * .16); }; alza(K.bd, -1, e * (.94 + Math.sin(t * 16) * .06)); alza(K.bi, 1, o.festeja ? .85 + Math.sin(t * 9 + 1) * .15 : 0);
+  K.pil.rotation.z = -K.st * .2 * (.3 + f); K.pil.rotation.x = (K.incl ?? -.1) + (o.acel || 0) * -.05; K.cab.rotation.y = -K.st * .42 + (o.mira || 0); K.cab.rotation.z = -K.st * .1; K.cab.position.y = K.cab0 + Math.sin(t * 23 + K.g.id) * .012 * f - K.sus * .04;
+  K.saluda = Math.max(0, K.saluda - dt); const q = K.saluda > 0 ? Math.min(1, (K.dur - K.saluda) * 9, K.saluda * 7) : 0; const e = o.festeja ? .8 + Math.sin(t * 9) * .2 : q; const alza = (b, s, u) => { b.quaternion.identity().slerp(s < 0 ? K.QD || QD : K.QI || QI, u); b.rotateX(K.st * .22 * -s * (1 - u)); b.scale.setScalar(1 + u * .16); }; alza(K.bd, -1, e * (.94 + Math.sin(t * 16) * .06)); alza(K.bi, 1, o.festeja ? .85 + Math.sin(t * 9 + 1) * .15 : 0);
 }
 /* pone un objeto derecho en la mano que se levanta */
-export function enMano(K, m, e = .44) { const q = QD.clone().invert(); m.quaternion.copy(q); m.scale.setScalar(e); m.position.set(0, .3, 0).applyQuaternion(q); K.mano.add(m); }
+export function enMano(K, m, e = .44) { const q = (K.QD || QD).clone().invert(); m.quaternion.copy(q); m.scale.setScalar(e); m.position.set(0, .3, 0).applyQuaternion(q); K.mano.add(m); }
 export const saluda = (K, d = .7) => { K.saluda = K.dur = d; };
