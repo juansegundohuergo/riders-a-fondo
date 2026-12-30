@@ -134,13 +134,15 @@ export function creaKart(id) {
 }
 /* brazo en alto: gira desde el volante hasta arriba y afuera, lejos de la cara */
 const QD = new T.Quaternion().setFromUnitVectors(new T.Vector3(.13, -.13, .56).normalize(), new T.Vector3(-.62, .78, .3).normalize()), QI = new T.Quaternion().setFromUnitVectors(new T.Vector3(-.13, -.13, .56).normalize(), new T.Vector3(.62, .78, .3).normalize());
+const lim15 = v => Math.max(-2.5, Math.min(2.5, v));
 /* mueve el modelo: st dirección (-1..1), v velocidad, etc. */
 export function mueveKart(K, dt, o) {
   const s = 1 - Math.exp(-dt * 14); K.st += ((o.st || 0) - K.st) * s; const v = o.v || 0, t = o.t || 0, f = Math.min(1, Math.abs(v) / 28);
   for (const r of K.ru) { r.w.rotation.x += v * dt / r.r; if (r.del) r.p.rotation.y = -K.st * .5 * (o.derr ? -.4 : 1); } K.vol.rotation.z = K.st * 1.1; K.vol.rotation.order = 'XYZ';
   for (let q = Math.min(dt, .1); q > 0; q -= .008) { const h = Math.min(q, .008); K.sv += (-(K.sus - (o.sus || 0)) * 260 - K.sv * 15) * h; K.sus += K.sv * h; } K.sus = Math.max(-1.2, Math.min(1.2, K.sus)); const vib = Math.sin(t * 47 + K.g.id) * .012 * (.35 + f); K.cuerpo.position.y = K.sus * .1 + vib; K.cuerpo.rotation.z = K.st * .06 * f; K.cuerpo.rotation.x = -K.sus * .05 + (o.acel || 0) * -.03;
   K.pil.rotation.z = -K.st * .2 * (.3 + f); K.pil.rotation.x = (K.incl ?? -.1) + (o.acel || 0) * -.05; K.cab.rotation.y = -K.st * .42 + (o.mira || 0); K.cab.rotation.z = -K.st * .1; K.cab.position.y = K.cab0 + Math.sin(t * 23 + K.g.id) * .012 * f - K.sus * .04;
-  K.saluda = Math.max(0, K.saluda - dt); const q = K.saluda > 0 ? Math.min(1, (K.dur - K.saluda) * 9, K.saluda * 7) : 0; const e = o.festeja ? .8 + Math.sin(t * 9) * .2 : q; const alza = (b, s, u) => { b.quaternion.identity().slerp(s < 0 ? K.QD || QD : K.QI || QI, u); b.rotateX(K.st * .22 * -s * (1 - u)); b.scale.setScalar(1 + u * .16); }; alza(K.bd, -1, e * (.94 + Math.sin(t * 16) * .06)); alza(K.bi, 1, o.festeja ? .85 + Math.sin(t * 9 + 1) * .15 : 0);
+  const N = K.ge; if (N && K.pil0 !== undefined) { K.pil.rotation.order = 'YXZ'; K.cab.rotation.order = 'YXZ'; K.pil.rotation.y = N.tor; K.pil.rotation.x += N.pit; K.pil.position.y = K.pil0 + N.reb; K.cab.rotation.y = lim15(K.cab.rotation.y + N.yaw); K.cab.rotation.x = N.cx; }
+  K.saluda = Math.max(0, K.saluda - dt); const q = K.saluda > 0 ? Math.min(1, (K.dur - K.saluda) * 9, K.saluda * 7) : 0; const e = o.festeja ? .8 + Math.sin(t * 9) * .2 : q; const alza = (b, s, u) => { b.quaternion.identity().slerp(s < 0 ? K.QD || QD : K.QI || QI, u); b.rotateX(K.st * .22 * -s * (1 - u)); b.scale.setScalar(1 + u * .16); }; alza(K.bd, -1, Math.min(1, Math.max(e * (.94 + Math.sin(t * 16) * .06), N ? N.bd : 0))); alza(K.bi, 1, Math.min(1, Math.max(o.festeja ? .85 + Math.sin(t * 9 + 1) * .15 : 0, N ? N.bi : 0)));
 }
 /* pone un objeto derecho en la mano que se levanta */
 export function enMano(K, m, e = .44) { const q = (K.QD || QD).clone().invert(); m.quaternion.copy(q); m.scale.setScalar(e); m.position.set(0, .3, 0).applyQuaternion(q); K.mano.add(m); }

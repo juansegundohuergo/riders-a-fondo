@@ -1,0 +1,26 @@
+/* Humo que queda sobre la pista y chispas alargadas. Los dos son un solo dibujo cada uno. */
+import * as T from '../lib/three.js';
+const mz = (a, b, u) => a + (b - a) * u, CO = new Map(), col = c => { let k = CO.get(c); if (!k) CO.set(c, k = new T.Color(c)); return k; };
+/* bolas de humo de dibujito: borde recortado, luz arriba y sombra abajo, se deshacen de afuera hacia adentro */
+export class Humo {
+  constructor(n) {
+    this.n = n; this.i = 0; this.viv = 0; this.d = Array.from({ length: n }, () => ({ v: 0 })); this.p = new Float32Array(n * 3); this.c = new Float32Array(n * 4); this.s = new Float32Array(n * 3); const g = this.g = new T.BufferGeometry(); for (const [k, a, m] of [['position', this.p, 3], ['k', this.c, 4], ['t', this.s, 3]]) g.setAttribute(k, new T.BufferAttribute(a, m).setUsage(T.DynamicDrawUsage));
+    this.m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { alto: { value: 400 } }, vertexShader: 'attribute vec4 k;attribute vec3 t;uniform float alto;varying vec4 c;varying vec2 q;void main(){c=k;q=t.yz;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;float d=-p.z;gl_PointSize=t.x<=0.?0.:clamp(t.x*alto/d,1.,alto*.36);c.a*=smoothstep(1.6,4.6,d);}',
+      fragmentShader: 'varying vec4 c;varying vec2 q;void main(){vec2 u=gl_PointCoord-.5;float a=atan(u.y,u.x),r=length(u)*2.;float b=.80+.10*sin(a*3.+q.y*6.3)+.07*sin(a*5.-q.y*11.);b*=1.-q.x*(.42+.22*sin(a*4.+q.y*17.));if(r>b)discard;float l=smoothstep(.30,-.32,u.y+.05*sin(u.x*17.+q.y*9.));vec3 k=c.rgb*mix(.70,1.06,step(.42,l)*.6+step(.72,l)*.4);gl_FragColor=vec4(k,c.a);\n#include <colorspace_fragment>\n}' });
+    this.o = new T.Points(g, this.m); this.o.frustumCulled = false; this.o.renderOrder = 4;
+  }
+  suma(o) { const d = this.d[this.i = (this.i + 1) % this.n]; Object.assign(d, o); d.v = o.vida; d.k = col(o.c); d.r = Math.random(); }
+  vacia() { for (const d of this.d) d.v = 0; }
+  paso(dt) { const f = Math.exp(-dt * 2.1); let viv = 0; for (let i = 0; i < this.n; i++) { const d = this.d[i]; if (d.v <= 0) { this.s[i * 3] = 0; continue; } viv++; d.v -= dt; d.vx *= f; d.vz *= f; d.vy *= f; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; const u = Math.min(1, 1 - d.v / d.vida), e = 1 - (1 - u) ** 3; this.p[i * 3] = d.x; this.p[i * 3 + 1] = d.y + e * d.t2 * .28; this.p[i * 3 + 2] = d.z; this.c[i * 4] = d.k.r; this.c[i * 4 + 1] = d.k.g; this.c[i * 4 + 2] = d.k.b; this.c[i * 4 + 3] = d.a * Math.min(1, (1 - u) * 2.4); this.s[i * 3] = d.v <= 0 ? 0 : mz(d.t, d.t2, e); this.s[i * 3 + 1] = Math.max(0, u - .35) / .65; this.s[i * 3 + 2] = d.r; } this.o.visible = viv > 0 || this.viv > 0; this.viv = viv; if (this.o.visible) for (const k of ['position', 'k', 't']) this.g.attributes[k].needsUpdate = true; }
+}
+/* chispas: tiritas orientadas según hacia dónde van */
+export class Rayitas {
+  constructor(n) {
+    this.n = n; this.i = 0; this.d = Array.from({ length: n }, () => ({ v: 0 })); const g = this.g = new T.BufferGeometry(), q = new Float32Array(n * 12), ix = new Uint16Array(n * 6); for (let i = 0; i < n; i++) { q.set([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], i * 12); ix.set([0, 1, 2, 0, 2, 3].map(v => v + i * 4), i * 6); } g.setAttribute('position', new T.BufferAttribute(q, 3)); g.setIndex(new T.BufferAttribute(ix, 1)); this.p = new Float32Array(n * 12); this.w = new Float32Array(n * 12); this.c = new Float32Array(n * 12); this.a = new Float32Array(n * 8); for (const [k, a, m] of [['p', this.p, 3], ['ve', this.w, 3], ['k', this.c, 3], ['a', this.a, 2]]) g.setAttribute(k, new T.BufferAttribute(a, m).setUsage(T.DynamicDrawUsage)); g.setDrawRange(0, 0);
+    this.m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: 'attribute vec3 p,ve,k;attribute vec2 a;varying vec3 c;varying vec2 u;void main(){c=k;u=position.xy;vec4 q=viewMatrix*vec4(p,1.);vec3 v=(viewMatrix*vec4(ve,0.)).xyz;vec3 e=normalize(q.xyz);vec3 l=cross(v,e);float m=length(l);l=m>.001?l/m:vec3(1.,0.,0.);float ce=smoothstep(1.2,6.5,-q.z);float an=a.x*max(1.,-q.z*.055)*mix(.35,1.,ce);q.xyz+=l*position.x*an*(1.-position.y*.75)-v*a.y*mix(.3,1.,ce)*position.y;gl_Position=projectionMatrix*q;}', fragmentShader: 'varying vec3 c;varying vec2 u;void main(){vec3 k=mix(vec3(1.),c,smoothstep(.05,.55,abs(u.x)+u.y*.8));gl_FragColor=vec4(k,1.-smoothstep(.55,1.,u.y));\n#include <colorspace_fragment>\n}' });
+    this.o = new T.Mesh(g, this.m); this.o.frustumCulled = false; this.o.renderOrder = 6;
+  }
+  suma(o) { const d = this.d[this.i = (this.i + 1) % this.n]; Object.assign(d, o); d.v = o.vida; d.k = col(o.c); }
+  vacia() { for (const d of this.d) d.v = 0; }
+  paso(dt) { let j = 0; const { p, w, c, a } = this; for (const d of this.d) { if (d.v <= 0) continue; d.v -= dt; d.vy -= d.g * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; const an = d.an * Math.min(1, Math.max(0, d.v / d.vida) * 1.8); for (let e = 0; e < 4; e++) { const i = (j * 4 + e) * 3, h = (j * 4 + e) * 2; p[i] = d.x; p[i + 1] = d.y; p[i + 2] = d.z; w[i] = d.vx; w[i + 1] = d.vy; w[i + 2] = d.vz; c[i] = d.k.r; c[i + 1] = d.k.g; c[i + 2] = d.k.b; a[h] = an; a[h + 1] = d.la; } j++; } this.g.setDrawRange(0, j * 6); this.o.visible = j > 0; if (j) for (const k of ['p', 've', 'k', 'a']) this.g.attributes[k].needsUpdate = true; }
+}

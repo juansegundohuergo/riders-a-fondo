@@ -1,6 +1,7 @@
 /* Corredores modelados: lee el archivo que arma forja.py y lo dibuja con tonos planos, como la lámina. */
 import * as T from '../lib/three.js';
 import { luzSprite } from './corredores.js';
+import { matCara } from './gesto.js';
 export const MODELOS = {};
 let _m;export const matLam = () => _m ||= new T.ShaderMaterial({ uniforms: { ...luzSprite }, vertexShader: `attribute float mt;attribute vec3 tinta;varying float q0;varying vec3 n,c,w;varying float z;void main(){n=normalize(mat3(modelMatrix)*normal);c=tinta;q0=mt;vec4 a=modelMatrix*vec4(position,1.);w=a.xyz;vec4 p=viewMatrix*a;z=-p.z;gl_Position=projectionMatrix*p;}`,
   fragmentShader: `uniform vec3 dir,sol,som,cA,cH;uniform float cerca,rango,sal;uniform mat3 vis;varying vec3 n,c,w;varying float z,q0;
@@ -35,9 +36,9 @@ async function lee(url) {
   const d = M.g.bi.clone(); for (const k of ['position', 'normal']) { const q = d.attributes[k]; for (let i = 0; i < q.count; i++) q.setX(i, -q.getX(i)); } const ix = d.index.array.slice(); for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } d.setIndex(new T.BufferAttribute(ix, 1)); M.g.bd = d; return M;
 }
 export function creaModelo(id) {
-  const { h, g: G, l: B } = MODELOS[id], P = h.piv, g = new T.Group(), cuerpo = new T.Group(), pil = new T.Group(), cab = new T.Group(), mk = k => { const a = new T.Mesh(G[k], matLam()), b = new T.Mesh(B[k], matLam()), g = new T.Group(); a.layers.set(1); b.layers.set(2); g.add(a, b); return g; }, re = p => p.map((v, i) => v - P.cu[i]); g.add(cuerpo); cuerpo.add(mk('k')); pil.position.set(...P.cu); pil.add(mk('cu')); cab.position.set(...re(P.ca)); cab.add(mk('ca')); pil.add(cab);
+  const { h, g: G, l: B } = MODELOS[id], P = h.piv, g = new T.Group(), cuerpo = new T.Group(), pil = new T.Group(), cab = new T.Group(), mk = (k, m = matLam()) => { const a = new T.Mesh(G[k], m), b = new T.Mesh(B[k], m), g = new T.Group(); a.layers.set(1); b.layers.set(2); g.add(a, b); return g; }, re = p => p.map((v, i) => v - P.cu[i]); g.add(cuerpo); cuerpo.add(mk('k')); pil.position.set(...P.cu); pil.add(mk('cu')); cab.position.set(...re(P.ca)); cab.add(mk('ca', matCara(id, matLam(), P.ca))); pil.add(cab);
   const bi = mk('bi'), bd = mk('bd'), H = re(P.bi); bi.position.set(...H); bd.position.set(-H[0], H[1], H[2]); pil.add(bi, bd); cuerpo.add(pil); const vol = mk('vo'); vol.position.set(...h.vol.p); vol.rotation.set(h.vol.r, 0, 0); cuerpo.add(vol);
   const ru = []; for (const [k, s] of [['r1', 1], ['r1', -1], ['r2', 1], ['r2', -1]]) { const p = new T.Group(), w = mk(k), [x, r, z] = h.rue[k]; p.position.set(x * s, r, z); p.add(w); g.add(p); ru.push({ p, w, del: k === 'r1', r }); }
   const mano = new T.Group(), a = h.anc.mano; mano.position.set(-a[0], a[1], a[2]); bd.add(mano); const u = new T.Vector3(...a).normalize(), v = new T.Vector3(-a[0], a[1], a[2]).normalize();
-  return { g, cuerpo, pil, cab, bi, bd, vol, ru, mano, id, saluda: 0, st: 0, sus: 0, sv: 0, cab0: cab.position.y, incl: 0, QD: new T.Quaternion().setFromUnitVectors(v, new T.Vector3(-.62, .78, .3).normalize()), QI: new T.Quaternion().setFromUnitVectors(u, new T.Vector3(.62, .78, .3).normalize()) };
+  return { g, cuerpo, pil, cab, bi, bd, vol, ru, mano, id, saluda: 0, st: 0, sus: 0, sv: 0, cab0: cab.position.y, pil0: pil.position.y, incl: 0, QD: new T.Quaternion().setFromUnitVectors(v, new T.Vector3(-.62, .78, .3).normalize()), QI: new T.Quaternion().setFromUnitVectors(u, new T.Vector3(.62, .78, .3).normalize()) };
 }
