@@ -13,6 +13,8 @@ export const Son = {
     der = { s: A.createBufferSource(), f: A.createBiquadFilter(), g: A.createGain() }; der.s.buffer = ruB; der.s.loop = true; der.f.type = 'bandpass'; der.f.frequency.value = 1500; der.f.Q.value = 3; der.g.gain.value = 0; der.s.connect(der.f); der.f.connect(der.g); der.g.connect(fxg); der.s.start();
     if (est.quiere) this.musica(true);
   },
+  /* prueba si el navegador deja sonar sin que toquen la pantalla */
+  async intenta() { try { this.despierta(); this.musica(true, 0); } catch (e) { return false; } for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 60)); if (A && A.state === 'running' && mus && !mus.paused) return true; } return false; },
   vol(k, v) { est[k] = v; gr(k, v); if (!A) return; if (k === 'mus') { mg.gain.value = v; if (!nodo && mus) mus.volume = v; } else fxg.gain.value = v; },
   musica(on, desde) { est.quiere = on; if (!mus) return; if (desde !== undefined) try { mus.currentTime = desde; } catch (e) { } if (on) { mus.playbackRate = est.vel; mus.play().catch(() => { }); } else mus.pause(); },
   velocidad(v) { est.vel = v; if (mus) mus.playbackRate = v; }, baja(f) { if (A) mg.gain.setTargetAtTime(est.mus * f, A.currentTime, .12); },
